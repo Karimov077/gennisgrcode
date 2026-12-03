@@ -55,8 +55,16 @@ function parseTelegramUpdate(body: unknown): TelegramUpdate | null {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
+  if (req.method === 'GET') {
+    res.status(200).json({
+      ok: true,
+      status: 'Telegram QR Bot Webhook endpoint is active',
+    });
+    return;
+  }
+
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     res.status(405).json({ ok: false, error: 'Method Not Allowed' });
     return;
   }

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Bot — Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #2a374d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .badge-err {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kv-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .kv-label {
+      color: var(--muted);
+    }
+
+    .kv-value {
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #7dd3fc;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #273549;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .login-box {
+      max-width: 440px;
+      margin: 56px auto 0;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      border: 1px solid transparent;
+    }
+
+    .alert-info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    .alert-err {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .qr-preview-wrap {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 18px;
+      background: var(--surface-2);
+      border-radius: 12px;
+    }
+
+    .qr-preview-wrap img {
+      width: 240px;
+      height: 240px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .row-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">📷</div>
+        <div>
+          <h1>QR Code Bot — Admin Panel</h1>
+          <p class="subtitle" id="headerSubtitle">Telegram Webhook &amp; Serverless boshqaruv markazi</p>
+        </div>
+      </div>
+      <div class="actions hidden" id="headerActions">
+        <button class="btn btn-secondary" id="refreshBtn" type="button">🔄 Yangilash</button>
+        <button class="btn btn-danger" id="logoutBtn" type="button">🚪 Chiqish</button>
+      </div>
+    </header>
+
+    <div id="loadingView" class="card">
+      <p style="margin: 0; color: var(--muted);">⏳ Ma’lumotlar yuklanmoqda...</p>
+    </div>
+
+    <!-- Setup Required View -->
+    <section id="setupView" class="card hidden">
+      <h2 class="card-title">⚙️ Vercel muhit o‘zgaruvchilari (Environment Variables) to‘liq emas</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        Bot va Admin Panel ishlashi uchun Vercel Dashboard → <strong>Settings → Environment Variables</strong>
+        bo‘limida quyidagi o‘zgaruvchilarni kiriting va loyihani <strong>Redeploy</strong> qiling:
+      </p>
+      <div class="kv-list" id="setupEnvList"></div>
+      <div class="alert alert-warn">
+        <strong>Muhim:</strong> O‘zgaruvchilarni qo‘shgandan so‘ng Vercel'da oxirgi deploymentni qayta ishga tushiring (Redeploy), aks holda yangi o‘zgaruvchilar kuchga kirmaydi.
+      </div>
+    </section>
+
+    <!-- Login View -->
+    <section id="loginView" class="card login-box hidden">
+      <h2 class="card-title">🔐 Admin Panelga kirish</h2>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0;">
+        Kirish uchun Vercel muhitida sozlangan <code>WEBHOOK_SECRET</code> (yoki alohida belgilangan <code>ADMIN_PASSWORD</code>) qiymatini kiriting.
+      </p>
+      <form id="loginForm" class="row-gap">
+        <div>
+          <label for="secretInput">Maxfiy kalit</label>
+          <input id="secretInput" type="password" autocomplete="current-password" placeholder="Maxfiy kalitni kiriting..." required />
+        </div>
+        <button class="btn btn-primary" type="submit" id="loginSubmitBtn">Kirish</button>
+      </form>
+      <div id="loginError" class="alert alert-err hidden"></div>
+    </section>
+
+    <!-- Dashboard View -->
+    <main id="dashboardView" class="hidden">
+      <div id="globalBanner" class="alert hidden" style="margin-bottom: 18px;"></div>
+
+      <div class="grid">
+        <!-- Bot Info Card -->
+        <section class="card">
+          <h2 class="card-title">
+            <span>🤖 Bot ma’lumotlari</span>
+            <span class="badge" id="botStatusBadge">Tekshirilmoqda</span>
+          </h2>
+          <div class="kv-list">
+            <div class="kv-item">
+              <span class="kv-label">Bot nomi</span>
+              <span class="kv-value" id="botName">—</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Username</span>
+              <span class="kv-value" id="botUsername">—</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Bot ID</span>
+              <span class="kv-value" id="botId">—</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Admin Telegram ID</span>
+              <span class="kv-value" id="adminIdVal">—</span>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-secondary" id="testMsgBtn" type="button" style="width: 100%;">
+              📨 Adminga test xabar yuborish
+            </button>
+          </div>
+        </section>
+
+        <!-- Env & Session Stats Card -->
+        <section class="card">
+          <h2 class="card-title">
+            <span>📊 Tizim va Sessiya holati</span>
+            <span class="badge badge-warn">Vaqtinchalik xotira</span>
+          </h2>
+          <div class="kv-list">
+            <div class="kv-item">
+              <span class="kv-label">BOT_TOKEN / WEBHOOK_SECRET</span>
+              <span class="kv-value" id="envSecretsStatus">—</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">WEBHOOK_SECRET formati</span>
+              <span class="kv-value" id="envSecretFormat">—</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Node.js versiyasi</span>
+              <span class="kv-value" id="nodeVersion">—</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Admin API sessiyasi</span>
+              <span class="kv-value" id="startedAt">—</span>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-top: 12px;">
+            Pullik ma’lumotlar bazasi ulanmagan. Har bir serverless funksiya alohida vaqtinchalik xotirada ishlaydi; foydalanuvchilar statistikasi Telegram'da <code>/admin</code> buyrug‘i orqali joriy webhook instansiyasidan olinadi.
+          </div>
+        </section>
+      </div>
+
+      <!-- Webhook Management Card -->
+      <section class="card" style="margin-bottom: 18px;">
+        <h2 class="card-title">
+          <span>🔗 Telegram Webhook boshqaruvi</span>
+          <span class="badge" id="webhookBadge">Tekshirilmoqda</span>
+        </h2>
+
+        <div class="kv-list" style="margin-bottom: 16px;">
+          <div class="kv-item">
+            <span class="kv-label">Ulangan Webhook URL</span>
+            <span class="kv-value" id="currentWebhookUrl">—</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Kutilayotgan update'lar</span>
+            <span class="kv-value" id="pendingUpdates">0</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Oxirgi xatolik</span>
+            <span class="kv-value" id="lastWebhookError">Yo‘q</span>
+          </div>
+        </div>
+
+        <div id="vercelProtectionTip" class="alert alert-warn hidden" style="margin-bottom: 14px;"></div>
+
+        <div class="row-gap">
+          <div>
+            <label for="webhookDomainInput">Vercel ilova manzili (HTTPS)</label>
+            <input id="webhookDomainInput" type="url" placeholder="https://sizning-loyihangiz.vercel.app" />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="dropPendingCheckbox" />
+            <span>Navbatda yig‘ilib qolgan eski xabarlarni tozalash (<code>drop_pending_updates</code>)</span>
+          </label>
+          <div class="actions">
+            <button class="btn btn-primary" id="setWebhookBtn" type="button">🔗 Webhook'ni ulash / yangilash</button>
+            <button class="btn btn-danger" id="deleteWebhookBtn" type="button">🗑 Webhook'ni uzish</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live QR Generator Test Card -->
+      <section class="card">
+        <h2 class="card-title">📷 Jonli QR Kod sinovi (PNG)</h2>
+        <div class="row-gap">
+          <div>
+            <label for="qrTextInput">Matn yoki havola (O‘zbek, Rus, Ingliz, Unicode)</label>
+            <textarea id="qrTextInput" placeholder="Masalan: https://t.me/gennisgrcode_bot yoki Assalomu alaykum!"></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="generateQrBtn" type="button">📷 QR Kod yaratish</button>
+            <a class="btn btn-secondary hidden" id="downloadQrLink" download="qrcode.png">⬇️ PNG yuklab olish</a>
+          </div>
+        </div>
+        <div id="qrPreviewWrap" class="qr-preview-wrap hidden">
+          <img id="qrPreviewImg" alt="Yaratilgan QR kod" />
+          <span id="qrMetaText" style="font-size: 0.85rem; color: var(--muted);"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const els = {
+      loadingView: document.getElementById('loadingView'),
+      setupView: document.getElementById('setupView'),
+      setupEnvList: document.getElementById('setupEnvList'),
+      loginView: document.getElementById('loginView'),
+      dashboardView: document.getElementById('dashboardView'),
+      headerActions: document.getElementById('headerActions'),
+      headerSubtitle: document.getElementById('headerSubtitle'),
+      loginForm: document.getElementById('loginForm'),
+      secretInput: document.getElementById('secretInput'),
+      loginError: document.getElementById('loginError'),
+      loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      globalBanner: document.getElementById('globalBanner'),
+      botStatusBadge: document.getElementById('botStatusBadge'),
+      botName: document.getElementById('botName'),
+      botUsername: document.getElementById('botUsername'),
+      botId: document.getElementById('botId'),
+      adminIdVal: document.getElementById('adminIdVal'),
+      testMsgBtn: document.getElementById('testMsgBtn'),
+      envSecretsStatus: document.getElementById('envSecretsStatus'),
+      envSecretFormat: document.getElementById('envSecretFormat'),
+      nodeVersion: document.getElementById('nodeVersion'),
+      startedAt: document.getElementById('startedAt'),
+      webhookBadge: document.getElementById('webhookBadge'),
+      currentWebhookUrl: document.getElementById('currentWebhookUrl'),
+      pendingUpdates: document.getElementById('pendingUpdates'),
+      lastWebhookError: document.getElementById('lastWebhookError'),
+      vercelProtectionTip: document.getElementById('vercelProtectionTip'),
+      webhookDomainInput: document.getElementById('webhookDomainInput'),
+      dropPendingCheckbox: document.getElementById('dropPendingCheckbox'),
+      setWebhookBtn: document.getElementById('setWebhookBtn'),
+      deleteWebhookBtn: document.getElementById('deleteWebhookBtn'),
+      qrTextInput: document.getElementById('qrTextInput'),
+      generateQrBtn: document.getElementById('generateQrBtn'),
+      downloadQrLink: document.getElementById('downloadQrLink'),
+      qrPreviewWrap: document.getElementById('qrPreviewWrap'),
+      qrPreviewImg: document.getElementById('qrPreviewImg'),
+      qrMetaText: document.getElementById('qrMetaText'),
+    };
+
+    function showOnly(view) {
+      els.loadingView.classList.add('hidden');
+      els.setupView.classList.add('hidden');
+      els.loginView.classList.add('hidden');
+      els.dashboardView.classList.add('hidden');
+      view.classList.remove('hidden');
+    }
+
+    function showBanner(type, message) {
+      els.globalBanner.className = 'alert ' + (
+        type === 'ok' ? 'alert-ok' : type === 'warn' ? 'alert-warn' : 'alert-err'
+      );
+      els.globalBanner.textContent = message;
+      els.globalBanner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      els.globalBanner.classList.add('hidden');
+    }
+
+    function renderSetupEnv(env) {
+      els.setupEnvList.textContent = '';
+      const rows = [
+        ['BOT_TOKEN', env?.hasBotToken],
+        ['WEBHOOK_SECRET', env?.hasWebhookSecret],
+        ['ADMIN_ID', env?.hasAdminId],
+        ['APP_URL', env?.hasAppUrl],
+      ];
+
+      for (const [name, ok] of rows) {
+        const item = document.createElement('div');
+        item.className = 'kv-item';
+
+        const label = document.createElement('span');
+        label.className = 'kv-label';
+        label.textContent = name;
+
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (ok ? 'badge-ok' : 'badge-err');
+        badge.textContent = ok ? '✅ Sozlangan' : '❌ Kiritilmagan';
+
+        item.appendChild(label);
+        item.appendChild(badge);
+        els.setupEnvList.appendChild(item);
+      }
+    }
+
+    function renderWebhookInfo(webhookData) {
+      const url = webhookData?.url || '';
+      if (url) {
+        els.webhookBadge.className = 'badge badge-ok';
+        els.webhookBadge.textContent = '🟢 Ulangan';
+        els.currentWebhookUrl.textContent = url;
+      } else {
+        els.webhookBadge.className = 'badge badge-err';
+        els.webhookBadge.textContent = '🔴 Ulanmagan';
+        els.currentWebhookUrl.textContent = 'Hali ulanmagan (Webhook bo‘sh)';
+      }
+
+      els.pendingUpdates.textContent = String(webhookData?.pending_update_count ?? 0);
+
+      const errMsg = webhookData?.last_error_message || '';
+      if (errMsg) {
+        const dateStr = webhookData.last_error_date
+          ? ' (' + new Date(webhookData.last_error_date * 1000).toLocaleString() + ')'
+          : '';
+        els.lastWebhookError.textContent = errMsg + dateStr;
+
+        if (errMsg.includes('401') || errMsg.includes('Unauthorized')) {
+          els.vercelProtectionTip.textContent =
+            'Diqqat: Telegram 401 Unauthorized xatosini olmoqda. Vercel Dashboard → Settings → Deployment Protection bo‘limida Vercel Authentication / Password Protection ni o‘chiring yoki Production domendan foydalaning, so‘ngra Webhook\'ni qayta ulang.';
+          els.vercelProtectionTip.classList.remove('hidden');
+        } else {
+          els.vercelProtectionTip.classList.add('hidden');
+        }
+      } else {
+        els.lastWebhookError.textContent = 'Yo‘q';
+        els.vercelProtectionTip.classList.add('hidden');
+      }
+    }
+
+    function renderDashboard(data) {
+      els.headerActions.classList.remove('hidden');
+
+      if (data.bot?.ok && data.bot.data) {
+        const b = data.bot.data;
+        els.botStatusBadge.className = 'badge badge-ok';
+        els.botStatusBadge.textContent = '🟢 Aloqa faol';
+        els.botName.textContent = b.first_name || '—';
+        els.botUsername.textContent = b.username ? '@' + b.username : '—';
+        els.botId.textContent = String(b.id);
+        els.headerSubtitle.textContent = b.username ? '@' + b.username + ' boshqaruv paneli' : 'Admin boshqaruv paneli';
+      } else {
+        els.botStatusBadge.className = 'badge badge-err';
+        els.botStatusBadge.textContent = '🔴 Xatolik';
+        els.botName.textContent = data.bot?.error || 'Olib bo‘lmadi';
+      }
+
+      els.adminIdVal.textContent = data.env?.adminId ? String(data.env.adminId) : 'Kiritilmagan';
+      els.envSecretsStatus.textContent =
+        data.env?.hasBotToken && data.env?.hasWebhookSecret ? '✅ Sozlangan' : '❌ Kamchilik bor';
+      els.envSecretFormat.textContent = data.env?.hasValidWebhookSecret
+        ? '✅ Telegram talabiga mos'
+        : '❌ Noto‘g‘ri belgilar bor';
+      els.nodeVersion.textContent = data.stats?.nodeVersion || '—';
+      els.startedAt.textContent = data.stats?.startedAt
+        ? new Date(data.stats.startedAt).toLocaleString()
+        : '—';
+
+      if (data.webhook?.ok) {
+        renderWebhookInfo(data.webhook.data);
+      } else {
+        els.webhookBadge.className = 'badge badge-err';
+        els.webhookBadge.textContent = '🔴 Xatolik';
+        els.lastWebhookError.textContent = data.webhook?.error || 'Tekshirib bo‘lmadi';
+      }
+
+      if (!els.webhookDomainInput.value) {
+        const origin = window.location.origin.startsWith('https://')
+          ? window.location.origin
+          : (data.env?.appUrl || '');
+        els.webhookDomainInput.value = origin;
+      }
+    }
+
+    async function loadDashboard() {
+      hideBanner();
+      try {
+        const res = await fetch('/api/admin', { credentials: 'same-origin' });
+        const data = await res.json();
+
+        if (data.setupRequired) {
+          els.headerActions.classList.add('hidden');
+          renderSetupEnv(data.env);
+          showOnly(els.setupView);
+          return;
+        }
+
+        if (!data.authenticated) {
+          els.headerActions.classList.add('hidden');
+          showOnly(els.loginView);
+          return;
+        }
+
+        renderDashboard(data);
+        showOnly(els.dashboardView);
+      } catch (err) {
+        showOnly(els.loginView);
+        els.loginError.textContent = 'Server bilan bog‘lanishda xatolik yuz berdi.';
+        els.loginError.classList.remove('hidden');
+      }
+    }
+
+    async function postAdmin(payload) {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'So‘rov bajarilmadi');
+      }
+      return data;
+    }
+
+    els.loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      els.loginError.classList.add('hidden');
+      els.loginSubmitBtn.disabled = true;
+
+      try {
+        await postAdmin({ action: 'login', secret: els.secretInput.value });
+        els.secretInput.value = '';
+        await loadDashboard();
+      } catch (err) {
+        els.loginError.textContent = err instanceof Error ? err.message : 'Kirishda xatolik';
+        els.loginError.classList.remove('hidden');
+      } finally {
+        els.loginSubmitBtn.disabled = false;
+      }
+    });
+
+    els.logoutBtn.addEventListener('click', async () => {
+      await postAdmin({ action: 'logout' }).catch(() => {});
+      await loadDashboard();
+    });
+
+    els.refreshBtn.addEventListener('click', loadDashboard);
+
+    els.setWebhookBtn.addEventListener('click', async () => {
+      hideBanner();
+      els.setWebhookBtn.disabled = true;
+      try {
+        const data = await postAdmin({
+          action: 'set_webhook',
+          appUrl: els.webhookDomainInput.value.trim(),
+          dropPendingUpdates: els.dropPendingCheckbox.checked,
+        });
+        renderWebhookInfo(data.webhook);
+        showBanner('ok', '✅ Webhook muvaffaqiyatli ulandi va Telegram tomonidan tasdiqlandi!');
+      } catch (err) {
+        showBanner('err', '❌ ' + (err instanceof Error ? err.message : 'Xatolik'));
+      } finally {
+        els.setWebhookBtn.disabled = false;
+      }
+    });
+
+    els.deleteWebhookBtn.addEventListener('click', async () => {
+      hideBanner();
+      els.deleteWebhookBtn.disabled = true;
+      try {
+        const data = await postAdmin({
+          action: 'delete_webhook',
+          dropPendingUpdates: els.dropPendingCheckbox.checked,
+        });
+        renderWebhookInfo(data.webhook);
+        showBanner('warn', '⚠️ Webhook uzildi.');
+      } catch (err) {
+        showBanner('err', '❌ ' + (err instanceof Error ? err.message : 'Xatolik'));
+      } finally {
+        els.deleteWebhookBtn.disabled = false;
+      }
+    });
+
+    els.testMsgBtn.addEventListener('click', async () => {
+      hideBanner();
+      els.testMsgBtn.disabled = true;
+      try {
+        await postAdmin({ action: 'send_test_message' });
+        showBanner('ok', '✅ Test xabar ADMIN_ID ga muvaffaqiyatli yuborildi! Telegramingizni tekshiring.');
+      } catch (err) {
+        showBanner('err', '❌ ' + (err instanceof Error ? err.message : 'Xatolik'));
+      } finally {
+        els.testMsgBtn.disabled = false;
+      }
+    });
+
+    els.generateQrBtn.addEventListener('click', async () => {
+      hideBanner();
+      els.generateQrBtn.disabled = true;
+      try {
+        const data = await postAdmin({
+          action: 'generate_qr',
+          text: els.qrTextInput.value,
+        });
+        const dataUrl = 'data:image/png;base64,' + data.imageBase64;
+        els.qrPreviewImg.src = dataUrl;
+        els.downloadQrLink.href = dataUrl;
+        els.downloadQrLink.classList.remove('hidden');
+        els.qrMetaText.textContent = 'PNG hajmi: ' + data.byteLength + ' bayt';
+        els.qrPreviewWrap.classList.remove('hidden');
+      } catch (err) {
+        showBanner('err', '❌ ' + (err instanceof Error ? err.message : 'QR yaratishda xatolik'));
+      } finally {
+        els.generateQrBtn.disabled = false;
+      }
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>

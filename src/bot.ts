@@ -1,6 +1,12 @@
 import { BotConfig } from './config';
 import { generateQrPngBuffer, MAX_QR_BYTES, QrValidationError } from './qr';
 import {
+  getSessionStats,
+  incrementGeneratedQrCount,
+  markUpdateAsProcessed,
+  trackSessionUser,
+} from './stats';
+import {
   answerCallbackQuery,
   getMe,
   InlineKeyboardMarkup,
@@ -85,36 +91,6 @@ const ABOUT_MESSAGE = [
   'Yuborilgan matn va havolalar ma’lumotlar bazasida saqlanmaydi — faqat QR kod yaratish vaqtida qayta ishlanadi.',
 ].join('\n');
 
-const MAX_PROCESSED_UPDATES = 1000;
-const processedUpdateIds = new Set<number>();
-
-// Ephemeral in-memory statistics for the current warm serverless instance only.
-const instanceStartedAt = new Date();
-const sessionUserIds = new Set<number>();
-let sessionGeneratedQrCount = 0;
-
-function markUpdateAsProcessed(updateId: number): boolean {
-  if (processedUpdateIds.has(updateId)) {
-    return false;
-  }
-
-  if (processedUpdateIds.size >= MAX_PROCESSED_UPDATES) {
-    const oldestId = processedUpdateIds.values().next().value;
-    if (oldestId !== undefined) {
-      processedUpdateIds.delete(oldestId);
-    }
-  }
-
-  processedUpdateIds.add(updateId);
-  return true;
-}
-
-function trackSessionUser(userId?: number): void {
-  if (typeof userId === 'number' && Number.isSafeInteger(userId) && userId > 0) {
-    sessionUserIds.add(userId);
-  }
-}
-
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -189,6 +165,7 @@ async function handleAdminCommand(
     );
   }
 
+  const stats = getSessionStats();
   const botName = botInfo ? escapeHtml(botInfo.first_name) : 'Noma’lum';
   const botUsername = botInfo?.username ? `@${escapeHtml(botInfo.username)}` : 'Noma’lum';
   const botId = botInfo ? String(botInfo.id) : 'Noma’lum';
@@ -197,18 +174,19 @@ async function handleAdminCommand(
     '🛡 <b>Admin Panel</b>',
     '',
     '📊 <b>Statistika (vaqtinchalik / xotira):</b>',
-    `• Jami foydalanuvchilar (joriy sessiya): <b>${sessionUserIds.size}</b>`,
-    `• Yaratilgan QR kodlar (joriy sessiya): <b>${sessionGeneratedQrCount}</b>`,
+    `• Jami foydalanuvchilar (joriy sessiya): <b>${stats.sessionUsersCount}</b>`,
+    `• Yaratilgan QR kodlar (joriy sessiya): <b>${stats.sessionQrCount}</b>`,
     '',
     '⚙️ <b>Bot holati:</b>',
     '• Holat: 🟢 Faol (Webhook / Vercel Serverless)',
-    `• Ishga tushgan vaqt (instansiya): <code>${instanceStartedAt.toISOString()}</code>`,
-    `• Node.js versiyasi: <code>${process.version}</code>`,
+    `• Ishga tushgan vaqt (instansiya): <code>${stats.startedAt}</code>`,
+    `• Node.js versiyasi: <code>${stats.nodeVersion}</code>`,
     '',
     '🤖 <b>Bot ma’lumotlari:</b>',
     `• Nomi: ${botName}`,
     `• Username: ${botUsername}`,
     `• Bot ID: <code>${botId}</code>`,
+    ...(config.appUrl ? ['', `🌐 <b>Veb Admin Panel:</b> ${escapeHtml(config.appUrl)}/admin`] : []),
     '',
     'ℹ️ <i>Eslatma: Doimiy ma’lumotlar bazasi ulanmagan. Vercel Serverless funksiyalari vaqtinchalik xotiraga ega bo‘lgani sababli statistika faqat joriy faol instansiya uchun saqlanadi va qayta ishga tushganda yangilanadi.</i>',
   ];
@@ -241,7 +219,7 @@ async function handleQrGeneration(
       caption: QR_SUCCESS_CAPTION,
     });
 
-    sessionGeneratedQrCount += 1;
+    incrementGeneratedQrCount();
   } catch (error) {
     if (error instanceof QrValidationError) {
       await sendMessage(token, {

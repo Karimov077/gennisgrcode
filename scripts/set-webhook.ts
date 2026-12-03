@@ -5,6 +5,18 @@ import { getWebhookInfo, setWebhook } from '../src/telegram';
 async function main(): Promise<void> {
   try {
     const config = getWebhookSetupConfig();
+
+    if (config.appUrl.includes('your-project-name.vercel.app')) {
+      console.error(
+        '❌ Xatolik: .env faylidagi APP_URL hali namuna qiymatda (https://your-project-name.vercel.app).'
+      );
+      console.error(
+        'Iltimos, APP_URL o‘rniga haqiqiy Vercel domeningizni yozing (masalan: https://my-qr-bot.vercel.app).'
+      );
+      process.exitCode = 1;
+      return;
+    }
+
     const webhookUrl = `${config.appUrl}/api/webhook`;
 
     console.log(`Registering Telegram webhook to: ${webhookUrl}`);

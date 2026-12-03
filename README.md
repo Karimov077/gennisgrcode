@@ -11,11 +11,15 @@ Bot foydalanuvchi yuborgan istalgan matn, havola (URL), telefon raqam yoki Unico
 ```text
 .
 ├── api/
+│   ├── admin.ts          # Veb Admin Panel backend API (/api/admin)
 │   └── webhook.ts        # Vercel Serverless Webhook endpoint (/api/webhook)
+├── public/
+│   └── index.html        # Veb Admin Panel interfeysi (/ va /admin)
 ├── src/
 │   ├── bot.ts            # Bot buyruqlari, tugmalar va xabarlarni qayta ishlash
 │   ├── config.ts         # Muhit o‘zgaruvchilari (env) validatsiyasi
 │   ├── qr.ts             # PNG formatida QR kod generatsiyasi va tekshiruvlar
+│   ├── stats.ts          # Vaqtinchalik sessiya statistikasi va deduplikatsiya
 │   └── telegram.ts       # Native Fetch API orqali Telegram Bot API mijozi
 ├── scripts/
 │   └── set-webhook.ts    # Telegram Webhook ro‘yxatdan o‘tkazish skripti
@@ -143,6 +147,12 @@ Deploy yakunlangach, Vercel sizga `https://sizning-loyihangiz.vercel.app` ko‘r
 
 ## 7. Telegram Webhook'ni ro‘yxatdan o‘tkazish
 
+### A-usul: Veb Admin Panel orqali (Eng oson usul)
+1. Brauzerda Vercel saytingizni oching: `https://sizning-loyihangiz.vercel.app/admin` (yoki asosiy `/` sahifa).
+2. `WEBHOOK_SECRET` (yoki `ADMIN_PASSWORD`) bilan tizimga kiring.
+3. **"🔗 Webhook'ni ulash / yangilash"** tugmasini bosing — panel avtomatik ravishda joriy Vercel domeningizni aniqlab, Telegram'ga ulaydi va holatni ko‘rsatadi.
+
+### B-usul: PowerShell skripti orqali
 `.env` faylingizda `BOT_TOKEN`, `WEBHOOK_SECRET` va `APP_URL` (haqiqiy Vercel `https://...` manzilingiz) to‘g‘ri yozilganiga ishonch hosil qiling. So‘ngra PowerShell'da quyidagi buyruqni bajaring:
 
 ```powershell

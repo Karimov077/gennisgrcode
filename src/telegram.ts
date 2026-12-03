@@ -266,3 +266,12 @@ export async function setWebhook(
 export async function getWebhookInfo(token: string): Promise<TelegramWebhookInfo> {
   return callTelegramJson<TelegramWebhookInfo>(token, 'getWebhookInfo');
 }
+
+export async function deleteWebhook(
+  token: string,
+  dropPendingUpdates = false
+): Promise<boolean> {
+  return callTelegramJson<boolean>(token, 'deleteWebhook', {
+    drop_pending_updates: dropPendingUpdates,
+  });
+}
