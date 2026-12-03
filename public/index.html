@@ -362,7 +362,10 @@
       </p>
       <div class="kv-list" id="setupEnvList"></div>
       <div class="alert alert-warn">
-        <strong>Muhim:</strong> O‘zgaruvchilarni qo‘shgandan so‘ng Vercel'da oxirgi deploymentni qayta ishga tushiring (Redeploy), aks holda yangi o‘zgaruvchilar kuchga kirmaydi.
+        <strong>Muhim:</strong> <code>.env</code> fayli GitHub'ga yuklanmaydi. O‘zgaruvchilarni Vercel Dashboard → <strong>Settings → Environment Variables</strong> bo‘limiga qo‘shing va <strong>Deployments → Redeploy</strong> qiling.
+      </div>
+      <div class="actions" style="margin-top: 14px;">
+        <button class="btn btn-primary" type="button" onclick="loadDashboard()">🔄 Qayta tekshirish</button>
       </div>
     </section>
 
